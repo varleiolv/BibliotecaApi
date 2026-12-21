@@ -2,7 +2,9 @@
 using BibliotecaApi.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using BibliotecaApi.Models;
 using System.Reflection;
+using Microsoft.AspNetCore.Mvc.Formatters;
 
 namespace BibliotecaApi.Controllers
 {
@@ -17,8 +19,21 @@ namespace BibliotecaApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CadastrarLivro(Livro livro)
+        public async Task<IActionResult> CadastrarLivro(LivroInputModel input)
         {
+            var isbnJaCadastrado = await _context.Livros.AnyAsync(x => x.ISBN == input.ISBN);
+
+            if (isbnJaCadastrado)
+                return Conflict("Já existe um livro cadastrado com este ISBN.");
+
+            var livro = new Livro
+            {
+                Titulo = input.Titulo,
+                Autor = input.Autor,
+                ISBN = input.ISBN,
+                DataPublicacao = input.DataPublicacao,
+            };
+
             _context.Livros.Add(livro);
             await _context.SaveChangesAsync();
 
