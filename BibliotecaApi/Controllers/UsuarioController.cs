@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BibliotecaApi.Controllers
 {
+    [ApiController]
+    [Route("api/usuarios")]
     public class UsuarioController : ControllerBase
     {
         private readonly LivrosDbContext _context;
