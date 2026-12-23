@@ -1,4 +1,5 @@
 using BibliotecaApi.Persistence;
+using BibliotecaApi.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -10,8 +11,14 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddScoped<ILivroRepository, LivroRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IEmprestimoRepository, EmprestimoRepositoy>();
+
+var connectionString = builder.Configuration.GetConnectionString("LivrosConnection");
+
 builder.Services.AddDbContext<LivrosDbContext>(options =>
-    options.UseInMemoryDatabase("LivrosDb"));
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
