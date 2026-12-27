@@ -1,7 +1,7 @@
-﻿using BibliotecaApi.Entities;
+﻿using BibliotecaApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace BibliotecaApi.Persistence
+namespace BibliotecaApi.Infrastructure.Persistence
 {
     public class LivrosDbContext : DbContext
     {

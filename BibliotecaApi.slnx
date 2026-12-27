@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="BibliotecaApi.Application/BibliotecaApi.Application.csproj" Id="90290646-ef2e-4b00-9cac-899070c1ee79" />
+  <Project Path="BibliotecaApi.Domain/BibliotecaApi.Domain.csproj" Id="cd0e678e-8ad4-4a9b-acc0-4e3a787b3a82" />
+  <Project Path="BibliotecaApi.Infrastructure/BibliotecaApi.Infrastructure.csproj" Id="69021b34-34ae-41fb-981a-0ed4c466f1f2" />
   <Project Path="BibliotecaApi/BibliotecaApi.csproj" />
 </Solution>

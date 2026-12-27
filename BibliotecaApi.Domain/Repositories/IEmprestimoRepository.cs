@@ -1,6 +1,6 @@
-﻿using BibliotecaApi.Entities;
+﻿using BibliotecaApi.Domain.Entities;
 
-namespace BibliotecaApi.Repositories
+namespace BibliotecaApi.Domain.Repositories
 {
     public interface IEmprestimoRepository
     {

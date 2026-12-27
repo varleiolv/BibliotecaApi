@@ -1,8 +1,8 @@
-﻿using BibliotecaApi.Entities;
-using BibliotecaApi.Models;
-using BibliotecaApi.Persistence;
+﻿using BibliotecaApi.Domain.Entities;
+using BibliotecaApi.Application.Models;
+using BibliotecaApi.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+
 
 namespace BibliotecaApi.Controllers
 {
@@ -10,19 +10,19 @@ namespace BibliotecaApi.Controllers
     [Route("api/usuarios")]
     public class UsuarioController : ControllerBase
     {
-        private readonly LivrosDbContext _context;
+        private readonly IUsuarioRepository _usuarios;
 
-        public UsuarioController(LivrosDbContext context)
+        public UsuarioController(IUsuarioRepository usuario)
         {
-            _context = context;
+            _usuarios = usuario;
         }
 
         [HttpPost]
         public async Task<IActionResult> Cadastrar(UsuarioInputModel input)
         {
-            var emailJaCadastrado = await _context.Usuarios.AnyAsync(x => x.Email == input.Email);
+            var emailJaExiste = await _usuarios.ExisteEmailAsync(input.Email);
 
-            if (emailJaCadastrado)
+            if (emailJaExiste)
                 return Conflict("Já existe um usuário com este e-mail.");
 
             var usuario = new Usuario
@@ -31,8 +31,7 @@ namespace BibliotecaApi.Controllers
                 Email = input.Email
             };
 
-            _context.Usuarios.Add(usuario);
-            await _context.SaveChangesAsync();
+            await _usuarios.AdicionarAsync(usuario);
 
             return CreatedAtAction(nameof(ObterPorId), new { id = usuario.Id }, usuario);
         }
@@ -40,7 +39,7 @@ namespace BibliotecaApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)
         {
-            var usuario = await _context.Usuarios.FindAsync(id);
+            var usuario = await _usuarios.ObterPorIdAsync(id);
 
             if (usuario is null)
                 return NotFound();

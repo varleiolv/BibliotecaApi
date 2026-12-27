@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BibliotecaApi.Migrations
+namespace BibliotecaApi.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Primeira_Migration : Migration
+    public partial class Primeira_Migration_CleanArq : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

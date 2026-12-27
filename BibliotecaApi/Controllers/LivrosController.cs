@@ -1,10 +1,7 @@
-﻿using BibliotecaApi.Entities;
-using BibliotecaApi.Persistence;
+﻿using BibliotecaApi.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using BibliotecaApi.Models;
-using System.Reflection;
-using Microsoft.AspNetCore.Mvc.Formatters;
+using BibliotecaApi.Application.Models;
+using BibliotecaApi.Domain.Repositories;
 
 namespace BibliotecaApi.Controllers
 {
@@ -12,18 +9,18 @@ namespace BibliotecaApi.Controllers
     [Route("api/livros")]
     public class LivrosController : ControllerBase
     {
-        private readonly LivrosDbContext _context;
-        public LivrosController(LivrosDbContext context)
+        private readonly ILivroRepository _livros;
+        public LivrosController(ILivroRepository livros)
         {
-            _context = context;
+            _livros = livros;
         }
 
         [HttpPost]
         public async Task<IActionResult> CadastrarLivro(LivroInputModel input)
         {
-            var isbnJaCadastrado = await _context.Livros.AnyAsync(x => x.ISBN == input.ISBN);
+            var isbnJaExiste = await _livros.ExisteIsbnAsync(input.ISBN);
 
-            if (isbnJaCadastrado)
+            if (isbnJaExiste)
                 return Conflict("Já existe um livro cadastrado com este ISBN.");
 
             var livro = new Livro
@@ -34,8 +31,7 @@ namespace BibliotecaApi.Controllers
                 DataPublicacao = input.DataPublicacao,
             };
 
-            _context.Livros.Add(livro);
-            await _context.SaveChangesAsync();
+            await _livros.AdicionarAsync(livro);
 
             return CreatedAtAction(nameof(ObterPorId), new { id = livro.Id }, livro);
         }
@@ -43,14 +39,14 @@ namespace BibliotecaApi.Controllers
         [HttpGet]
         public async Task<IActionResult> ObterTodos()
         {
-            var livros = await _context.Livros.ToListAsync();
+            var livros = await _livros.ObterTodosAsync();
             return Ok(livros);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)
         {
-            var livro = await _context.Livros.FindAsync(id);
+            var livro = await _livros.ObterPorIdAsync(id);
 
             if (livro is null)
                 return NotFound();
@@ -61,13 +57,12 @@ namespace BibliotecaApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Remover (int id)
         {
-            var livro = await _context.Livros.FindAsync (id);
+            var livro = await _livros.ObterPorIdAsync(id);
 
             if (livro is null)
                 return NotFound();
 
-            _context.Livros.Remove(livro);
-            await _context.SaveChangesAsync();
+            await _livros.RemoverAsync(livro);
 
             return NoContent();
         }

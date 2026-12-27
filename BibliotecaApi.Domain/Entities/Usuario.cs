@@ -1,4 +1,4 @@
-﻿namespace BibliotecaApi.Entities
+﻿namespace BibliotecaApi.Domain.Entities
 {
     public class Usuario
     {

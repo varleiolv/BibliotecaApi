@@ -1,21 +1,96 @@
-# Arquivos de compilação
-bin/
-obj/
+# =====================================================
+# Arquivos sensíveis / configuração local
+# =====================================================
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+*.publishsettings
+*.pubxml
+*.pubxml.user
 
+# =====================================================
+# Saída de build
+# =====================================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+publish/
+PublishScripts/
+*.log
+
+# =====================================================
 # Visual Studio
+# =====================================================
 .vs/
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.vsidx
+*.DotSettings.user
+_ReSharper*/
+*.dbmdl
+*.dbproj.schemaview
 
-# Visual Studio Code
+# =====================================================
+# VS Code / Rider
+# =====================================================
 .vscode/
+.idea/
+*.sln.iml
 
-# Arquivos de configuração sensíveis
-appsettings.json
-appsettings.Development.json
+# =====================================================
+# Testes e cobertura
+# =====================================================
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+[Cc]overage/
+BenchmarkDotNet.Artifacts/
 
-# Arquivos de log
-*.log
+# =====================================================
+# NuGet
+# =====================================================
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
 
-# Arquivos temporários
+# =====================================================
+# Bancos de dados locais
+# =====================================================
+*.mdf
+*.ldf
+*.ndf
+*.sdf
+*.sqlite
+*.sqlite3
+
+# =====================================================
+# Sistema operacional e temporários
+# =====================================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 *.tmp
+*.bak
+*.swp
+*~

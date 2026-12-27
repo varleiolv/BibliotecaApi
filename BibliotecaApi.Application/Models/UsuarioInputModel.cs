@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace BibliotecaApi.Models
+namespace BibliotecaApi.Application.Models
 {
     public class UsuarioInputModel
     {
