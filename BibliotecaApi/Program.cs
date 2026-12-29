@@ -1,4 +1,5 @@
 using BibliotecaApi.Infrastructure;
+using BibliotecaApi.Application;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -13,6 +14,7 @@ builder.Services.AddOpenApi();
 var connectionString = builder.Configuration.GetConnectionString("LivrosConnection")
     ?? throw new InvalidOperationException("Connection string 'LivrosConnection' não encontrada.");
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();

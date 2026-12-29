@@ -1,7 +1,7 @@
-﻿using BibliotecaApi.Domain.Entities;
+﻿using BibliotecaApi.Application.Models;
+using BibliotecaApi.Application.Services;
+using BibliotecaApi.Extensions;
 using Microsoft.AspNetCore.Mvc;
-using BibliotecaApi.Application.Models;
-using BibliotecaApi.Domain.Repositories;
 
 namespace BibliotecaApi.Controllers
 {
@@ -9,62 +9,44 @@ namespace BibliotecaApi.Controllers
     [Route("api/livros")]
     public class LivrosController : ControllerBase
     {
-        private readonly ILivroRepository _livros;
-        public LivrosController(ILivroRepository livros)
+        private readonly ILivroService _livroService;
+        public LivrosController(ILivroService livroService)
         {
-            _livros = livros;
+            _livroService = livroService;
         }
 
         [HttpPost]
-        public async Task<IActionResult> CadastrarLivro(LivroInputModel input)
+        public async Task<IActionResult> Cadastrar(LivroInputModel input)
         {
-            var isbnJaExiste = await _livros.ExisteIsbnAsync(input.ISBN);
+            var result = await _livroService.CadastrarAsync(input);
 
-            if (isbnJaExiste)
-                return Conflict("Já existe um livro cadastrado com este ISBN.");
+            if (!result.Sucesso)
+                return this.ParaErro(result);
 
-            var livro = new Livro
-            {
-                Titulo = input.Titulo,
-                Autor = input.Autor,
-                ISBN = input.ISBN,
-                DataPublicacao = input.DataPublicacao,
-            };
-
-            await _livros.AdicionarAsync(livro);
-
+            var livro = result.Valor!;
             return CreatedAtAction(nameof(ObterPorId), new { id = livro.Id }, livro);
         }
 
         [HttpGet]
         public async Task<IActionResult> ObterTodos()
         {
-            var livros = await _livros.ObterTodosAsync();
-            return Ok(livros);
+            return Ok(await _livroService.ObterTodosAsync());
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)
         {
-            var livro = await _livros.ObterPorIdAsync(id);
+            var result = await _livroService.ObterPorIdAsync(id);
 
-            if (livro is null)
-                return NotFound();
-
-            return Ok (livro);
+            return result.Sucesso ? Ok(result.Valor) : this.ParaErro(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Remover (int id)
+        public async Task<IActionResult> Remover(int id)
         {
-            var livro = await _livros.ObterPorIdAsync(id);
+            var result = await _livroService.RemoverAsync(id);
 
-            if (livro is null)
-                return NotFound();
-
-            await _livros.RemoverAsync(livro);
-
-            return NoContent();
+            return result.Sucesso ? NoContent() : this.ParaErro(result);
         }
     }
 }

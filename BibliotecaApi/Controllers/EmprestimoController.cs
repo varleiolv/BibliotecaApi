@@ -1,9 +1,11 @@
-﻿using BibliotecaApi.Domain.Entities;
-using BibliotecaApi.Application.Models;
+﻿using BibliotecaApi.Application.Models;
+using BibliotecaApi.Application.Services;
+using BibliotecaApi.Domain.Entities;
+using BibliotecaApi.Domain.Repositories;
+using BibliotecaApi.Extensions;
 using BibliotecaApi.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using BibliotecaApi.Domain.Repositories;
 
 namespace BibliotecaApi.Controllers
 {
@@ -11,85 +13,39 @@ namespace BibliotecaApi.Controllers
     [Route("api/emprestimos")]
     public class EmprestimoController : ControllerBase
     {
-        private readonly IEmprestimoRepository _emprestimos;
-        private readonly IUsuarioRepository _usuarios;
-        private readonly ILivroRepository _livros;
-        private const int PrazoEmDias = 10;
+        private readonly IEmprestimoService _emprestimoService;
 
-        public EmprestimoController(ILivroRepository livros, IUsuarioRepository usuarios, IEmprestimoRepository emprestimos)
+        public EmprestimoController(IEmprestimoService emprestimoService)
         {
-            _livros = livros;
-            _usuarios = usuarios;
-            _emprestimos = emprestimos;
+            _emprestimoService = emprestimoService;
         }
 
         [HttpPost]
         public async Task<IActionResult> Cadastrar(EmprestimoInputModel input)
         {
-            var usuarioExiste = await _usuarios.ExisteAsync(input.IdUsuario);
-            if (!usuarioExiste)
-                return NotFound("Usuário não encontrado.");
+            var result = await _emprestimoService.CadastrarAsync(input);
 
-            var livroExiste = await _livros.ExisteAsync(input.IdLivro);
-            if (!livroExiste)
-                return NotFound("Livro não encontrado.");
+            if (!result.Sucesso)
+                return this.ParaErro(result);
 
-            var livroEmprestado = await _emprestimos.LivroEstaEmprestadoAsync(input.IdLivro);
-            if (livroEmprestado)
-                return Conflict("Este livro já está emprestado.");
-
-            var agora = DateTime.Now;
-
-            var emprestimo = new Emprestimo
-            {
-                IdUsuario = input.IdUsuario,
-                IdLivro = input.IdLivro,
-                DataEmprestimo = agora,
-                DataDevolucaoPrevista = agora.AddDays(PrazoEmDias)
-            };
-
-            await _emprestimos.AdicionarAsync(emprestimo);
-
+            var emprestimo = result.Valor!;
             return CreatedAtAction(nameof(ObterPorId), new { id = emprestimo.Id }, emprestimo);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)
         {
-            var emprestimo = await _emprestimos.ObterPorIdAsync(id);
+            var result = await _emprestimoService.ObterPorIdAsync(id);
 
-            if (emprestimo is null)
-                return NotFound();
-
-            return Ok(emprestimo);
+            return result.Sucesso ? Ok(result.Valor) : this.ParaErro(result);
         }
 
         [HttpPut("{id}/devolucao")]
         public async Task<IActionResult> Devolver(int id)
         {
-            var emprestimo = await _emprestimos.ObterPorIdAsync(id);
+            var result = await _emprestimoService.DevolverAsync(id);
 
-            if (emprestimo is null)
-                return NotFound("Empréstimo não encontrado.");
-
-            if (emprestimo.DataDevolucaoReal is not null)
-                return Conflict("Este livro já foi devolvido");
-
-            var hoje = DateTime.Now;
-            emprestimo.DataDevolucaoReal = hoje;
-
-            await _emprestimos.AtualizarAsync(emprestimo);
-
-            var diasAtraso = (hoje.Date - emprestimo.DataDevolucaoPrevista.Date).Days;
-
-            var mensagem = diasAtraso > 0 ? $"Livro devolvido com {diasAtraso} dia(s) de atraso." : "Livro devolvido em dia.";
-
-            return Ok(new
-            {
-                mensagem,
-                diasAtraso = Math.Max(diasAtraso, 0),
-                dataDevolucao = emprestimo.DataDevolucaoReal
-            });
+            return result.Sucesso ? Ok(result.Valor) : this.ParaErro(result);
         }
     }
 }

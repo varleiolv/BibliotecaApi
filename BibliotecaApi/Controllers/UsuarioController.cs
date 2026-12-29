@@ -1,6 +1,8 @@
-﻿using BibliotecaApi.Domain.Entities;
-using BibliotecaApi.Application.Models;
+﻿using BibliotecaApi.Application.Models;
+using BibliotecaApi.Application.Services;
+using BibliotecaApi.Domain.Entities;
 using BibliotecaApi.Domain.Repositories;
+using BibliotecaApi.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -10,41 +12,31 @@ namespace BibliotecaApi.Controllers
     [Route("api/usuarios")]
     public class UsuarioController : ControllerBase
     {
-        private readonly IUsuarioRepository _usuarios;
+        private readonly IUsuarioService _usuarioService;
 
-        public UsuarioController(IUsuarioRepository usuario)
+        public UsuarioController(IUsuarioService usuarioService)
         {
-            _usuarios = usuario;
+            _usuarioService = usuarioService;
         }
 
         [HttpPost]
         public async Task<IActionResult> Cadastrar(UsuarioInputModel input)
         {
-            var emailJaExiste = await _usuarios.ExisteEmailAsync(input.Email);
+            var result = await _usuarioService.CadastrarAsync(input);
 
-            if (emailJaExiste)
-                return Conflict("Já existe um usuário com este e-mail.");
+            if (!result.Sucesso)
+                return this.ParaErro(result);
 
-            var usuario = new Usuario
-            {
-                Nome = input.Nome,
-                Email = input.Email
-            };
-
-            await _usuarios.AdicionarAsync(usuario);
-
+            var usuario = result.Valor!;
             return CreatedAtAction(nameof(ObterPorId), new { id = usuario.Id }, usuario);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)
         {
-            var usuario = await _usuarios.ObterPorIdAsync(id);
+            var result = await _usuarioService.ObterPorIdAsync(id);
 
-            if (usuario is null)
-                return NotFound();
-
-            return Ok(usuario);
+            return result.Sucesso ? Ok(result.Valor) : this.ParaErro(result);
         }
     }
 }

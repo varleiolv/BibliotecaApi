@@ -16,7 +16,7 @@ namespace BibliotecaApi.Application.Models
         [RegularExpression(@"^(\d{10}|\d{13})$", ErrorMessage = "O ISBN deve ter 10 ou 13 dígitos, apenas números.")]
         public string ISBN { get; set; } = string.Empty;
 
-        [Range(1, 9999, ErrorMessage = "Ano de publicação inválido.")]
+        [Range(1450, 9999, ErrorMessage = "Ano de publicação inválido.")]
         public int DataPublicacao { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
